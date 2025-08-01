@@ -1,0 +1,46 @@
+.box {
+    height: 60px;
+    width: 60px;
+    border: 1px solid #000;
+
+
+}
+
+.boxActive {
+    background-color: #000;
+    color: #fff;
+
+}
+
+.boxNotActive {
+    background-color: #fff;
+    color: #000;
+
+}
+
+/* .box:hover {
+    background-color: #000;
+    color: #fff;
+} */
+
+.flexEnd {
+    display: flex;
+    justify-content: start;
+    align-items: end;
+    padding: 4px;
+}
+
+.flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.player {}
+
+.flexCol {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
