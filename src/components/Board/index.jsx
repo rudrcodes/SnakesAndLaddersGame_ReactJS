@@ -179,26 +179,65 @@ const Board = () => {
   const [diceNum, setDiceNum] = useState(0);
 
   let board = new Array(10).fill(0).map(() => {
-    let temp = new Array(10).fill(-1);
+    let temp = new Array(10).fill({
+      label: ``,
+      indexes: [],
+    });
     return temp;
   });
 
   //have to set the snakes and ladder in the board
   ladders.forEach((ladder, i) => {
-    board[board.length - 1 - ladder.startPos.row][
-      board.length - 1 - ladder.startPos.col
-    ] = `L${i + 1}_S`;
-    board[board.length - 1 - ladder.endPos.row][
-      board.length - 1 - ladder.endPos.col
-    ] = `L${i + 1}_E`;
+    // board arr ka hrr element apne starting and endng cheez ka track rkhega
+
+    //NOTE: Starting and ending index ko rkhna h alag se
+
+    const startIndRow = board.length - 1 - ladder.startPos.row;
+    const startIndCol = board.length - 1 - ladder.startPos.col;
+
+    const endIndRow = board.length - 1 - ladder.endPos.row;
+    const endIndCol = board.length - 1 - ladder.endPos.col;
+
+    board[startIndRow][startIndCol] = {
+      label: `L${i + 1}_S`,
+      indexes: [endIndRow, endIndCol],
+      type: "ladder",
+      position: "start",
+    };
+    board[endIndRow][endIndCol] = {
+      label: `L${i + 1}_E`,
+      indexes: [startIndRow, startIndCol],
+      type: "ladder",
+      position: "end",
+    };
+
+    // board[startIndRow][startIndCol] = `L${i + 1}_S`;
+    // board[endIndRow][endIndCol] = `L${i + 1}_E`;
   });
   snakes.forEach((snake, i) => {
-    board[board.length - 1 - snake.startPos.row][
-      board.length - 1 - snake.startPos.col
-    ] = `S${i + 1}_S`;
-    board[board.length - 1 - snake.endPos.row][
-      board.length - 1 - snake.endPos.col
-    ] = `S${i + 1}_E`;
+    const startIndRow = board.length - 1 - snake.startPos.row;
+    const startIndCol = board.length - 1 - snake.startPos.col;
+
+    const endIndRow = board.length - 1 - snake.endPos.row;
+    const endIndCol = board.length - 1 - snake.endPos.col;
+
+    board[startIndRow][startIndCol] = {
+      label: `S${i + 1}_S`,
+      indexes: [endIndRow, endIndCol],
+      type: "snake",
+      position: "start",
+    };
+
+    board[endIndRow][endIndCol] = {
+      label: `S${i + 1}_E`,
+      indexes: [startIndRow, startIndCol],
+      type: "snake",
+      position: "end",
+    };
+
+    // board[startIndRow][startIndCol] = `S${i + 1}_S`;
+
+    // board[endIndRow][endIndCol] = `S${i + 1}_E`;
   });
 
   function handleRollDice() {
@@ -234,7 +273,7 @@ const Board = () => {
       >
         <div
           style={{
-            height: 51.9 * 10,
+            height: 62 * 10,
             display: "flex",
             justifyContent: "space-between",
             flexDirection: "column",
@@ -257,6 +296,12 @@ const Board = () => {
                       : (board.length - 1 - rowI) * 10 +
                         (row.length - 1 - i) +
                         1;
+
+                  // NOTE: ab yhn check krna h type kya h el ka , snake or ladder  --> using el.type
+                  // NOTE: check krna h current position ki starting pr player khada h ya ending--> using el.position
+
+                  //NOTE: if snake h toh hum starting se end mein push krenge , top to bottom
+                  //NOTE: if ladder h toh hum starting se end mein push krenge , bottom to top
                   return (
                     <div
                       className={`${style.box} ${
@@ -282,9 +327,10 @@ const Board = () => {
                             position: "absolute",
                             top: 2,
                             left: 2,
+                            color: el.type === "ladder" ? "green" : "red",
                           }}
                         >
-                          ({el})
+                          {el?.label ? `(${el?.label})` : ""}
                         </p>
                         <span
                           style={{
